@@ -1,0 +1,89 @@
+{% extends 'base.html' %}
+{% block title %}Products - D-Mart Manager{% endblock %}
+{% block page_title %}📦 Products{% endblock %}
+{% block content %}
+
+<div class="card">
+    <div class="card-header">
+        <h3><i class="fas fa-box" style="color:var(--red)"></i> Product Inventory ({{ products|length }} items)</h3>
+        <a href="{{ url_for('add_product') }}" class="btn btn-primary"><i class="fas fa-plus"></i> Add Product</a>
+    </div>
+    <div class="card-body" style="padding-bottom:0;">
+        <!-- Search & Filter -->
+        <form method="get" class="search-bar">
+            <div style="flex:1; min-width:200px;">
+                <label>Search</label>
+                <input type="text" name="search" value="{{ search }}" placeholder="Product name, SKU, brand...">
+            </div>
+            <div>
+                <label>Category</label>
+                <select name="category">
+                    <option value="">All Categories</option>
+                    {% for c in categories %}
+                    <option value="{{ c.id }}" {{ 'selected' if sel_category == c.id|string }}>{{ c.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div>
+                <label>Status</label>
+                <select name="status">
+                    <option value="">All Status</option>
+                    <option value="active" {{ 'selected' if sel_status=='active' }}>Active</option>
+                    <option value="inactive" {{ 'selected' if sel_status=='inactive' }}>Inactive</option>
+                </select>
+            </div>
+            <div style="padding-top:20px;">
+                <button type="submit" class="btn btn-primary"><i class="fas fa-search"></i> Search</button>
+                <a href="{{ url_for('products') }}" class="btn btn-secondary" style="margin-left:8px;">Reset</a>
+            </div>
+        </form>
+    </div>
+    
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>#</th><th>Product</th><th>SKU</th><th>Category</th><th>Brand</th>
+                    <th>Price</th><th>MRP</th><th>Stock</th><th>Status</th><th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+            {% for p in products %}
+            <tr>
+                <td style="color:var(--muted);">{{ loop.index }}</td>
+                <td>
+                    <strong>{{ p.name }}</strong>
+                    {% if p.description %}<br><small style="color:var(--muted);">{{ p.description[:40] }}...</small>{% endif %}
+                </td>
+                <td><code style="background:#F3F4F6; padding:2px 6px; border-radius:4px; font-size:12px;">{{ p.sku or '-' }}</code></td>
+                <td>{{ p.cat_name or '-' }}</td>
+                <td>{{ p.brand or '-' }}</td>
+                <td><strong style="color:var(--green);">₹{{ "%.2f"|format(p.price) }}</strong></td>
+                <td style="color:var(--muted); text-decoration:line-through; font-size:13px;">₹{{ "%.2f"|format(p.mrp or 0) }}</td>
+                <td>
+                    <span class="badge {{ 'badge-danger' if p.stock < 5 else ('badge-warning' if p.stock < 20 else 'badge-success') }}">
+                        {{ p.stock }} {{ p.unit }}
+                    </span>
+                </td>
+                <td>
+                    <span class="badge {{ 'badge-success' if p.status=='active' else 'badge-danger' }}">
+                        {{ p.status.title() }}
+                    </span>
+                </td>
+                <td>
+                    <a href="{{ url_for('edit_product', id=p.id) }}" class="btn btn-warning btn-sm"><i class="fas fa-edit"></i></a>
+                    <a href="{{ url_for('delete_product', id=p.id) }}" class="btn btn-danger btn-sm" 
+                       onclick="return confirm('Are you sure?')"><i class="fas fa-trash"></i></a>
+                </td>
+            </tr>
+            {% else %}
+            <tr><td colspan="10" style="text-align:center; padding:40px; color:var(--muted);">
+                <i class="fas fa-box-open" style="font-size:30px; display:block; margin-bottom:10px;"></i>
+                No products found. <a href="{{ url_for('add_product') }}">Add your first product</a>
+            </td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

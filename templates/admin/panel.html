@@ -1,0 +1,143 @@
+{% extends 'base.html' %}
+{% block title %}Admin Panel - D-Mart Manager{% endblock %}
+{% block page_title %}🛡️ Admin Panel{% endblock %}
+{% block content %}
+
+<!-- Stats -->
+<div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-bottom: 28px;">
+    <div style="background:#fff; border-radius:12px; padding:24px; box-shadow:0 4px 24px rgba(0,0,0,0.08); border-left:4px solid #C8102E; display:flex; align-items:center; gap:16px;">
+        <div style="width:52px;height:52px;border-radius:12px;background:#FEE2E2;color:#C8102E;display:flex;align-items:center;justify-content:center;font-size:22px;"><i class="fas fa-users-cog"></i></div>
+        <div><div style="font-size:28px;font-weight:800;">{{ stats.total }}</div><div style="font-size:13px;color:#6B7280;font-weight:600;">Total Admins</div></div>
+    </div>
+    <div style="background:#fff; border-radius:12px; padding:24px; box-shadow:0 4px 24px rgba(0,0,0,0.08); border-left:4px solid #22C55E; display:flex; align-items:center; gap:16px;">
+        <div style="width:52px;height:52px;border-radius:12px;background:#DCFCE7;color:#22C55E;display:flex;align-items:center;justify-content:center;font-size:22px;"><i class="fas fa-user-check"></i></div>
+        <div><div style="font-size:28px;font-weight:800;">{{ stats.active }}</div><div style="font-size:13px;color:#6B7280;font-weight:600;">Active Admins</div></div>
+    </div>
+    <div style="background:#fff; border-radius:12px; padding:24px; box-shadow:0 4px 24px rgba(0,0,0,0.08); border-left:4px solid #8B5CF6; display:flex; align-items:center; gap:16px;">
+        <div style="width:52px;height:52px;border-radius:12px;background:#EDE9FE;color:#8B5CF6;display:flex;align-items:center;justify-content:center;font-size:22px;"><i class="fas fa-crown"></i></div>
+        <div><div style="font-size:28px;font-weight:800;">{{ stats.superadmin }}</div><div style="font-size:13px;color:#6B7280;font-weight:600;">Super Admins</div></div>
+    </div>
+</div>
+
+<!-- Admin Table -->
+<div class="card">
+    <div class="card-header">
+        <h3><i class="fas fa-user-shield" style="color:#C8102E"></i> All Admin Accounts</h3>
+        <a href="{{ url_for('register') }}" class="btn btn-primary" target="_blank"><i class="fas fa-user-plus"></i> Naya Admin Add</a>
+    </div>
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Admin</th>
+                    <th>Email</th>
+                    <th>Role</th>
+                    <th>Status</th>
+                    <th>Last Login</th>
+                    <th>Registered</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+            {% for admin in admins %}
+            <tr style="{{ 'background: #FFFBEB;' if admin.id == session.admin_id }}">
+                <td style="color:#6B7280">{{ loop.index }}</td>
+                <td>
+                    <div style="display:flex; align-items:center; gap:10px;">
+                        <div style="width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,#C8102E,#8B0B1F);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:14px;">
+                            {{ admin.name[0].upper() }}
+                        </div>
+                        <div>
+                            <strong>{{ admin.name }}</strong>
+                            {% if admin.id == session.admin_id %}
+                            <span style="font-size:10px; background:#FEF3C7; color:#92400E; padding:1px 6px; border-radius:10px; margin-left:4px;">Aap</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                </td>
+                <td style="color:#6B7280; font-size:13px;">{{ admin.email }}</td>
+                <td>
+                    {% if admin.role == 'superadmin' %}
+                    <span class="badge" style="background:#EDE9FE;color:#5B21B6;">👑 Super Admin</span>
+                    {% else %}
+                    <span class="badge badge-info">👨‍💼 Admin</span>
+                    {% endif %}
+                </td>
+                <td>
+                    <span class="badge {{ 'badge-success' if admin.status == 'active' else 'badge-danger' }}">
+                        {{ '✅ Active' if admin.status == 'active' else '❌ Inactive' }}
+                    </span>
+                </td>
+                <td style="font-size:12px;color:#6B7280;">{{ admin.last_login[:16] if admin.last_login else 'Kabhi nahi' }}</td>
+                <td style="font-size:12px;color:#6B7280;">{{ admin.created_at[:10] }}</td>
+                <td>
+                    {% if admin.id != session.admin_id %}
+                    <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                        <!-- Toggle Status -->
+                        <a href="{{ url_for('toggle_admin', id=admin.id) }}"
+                           class="btn btn-sm {{ 'btn-warning' if admin.status == 'active' else 'btn-success' }}"
+                           onclick="return confirm('Status change karein?')"
+                           title="{{ 'Deactivate' if admin.status == 'active' else 'Activate' }}">
+                            <i class="fas fa-{{ 'ban' if admin.status == 'active' else 'check' }}"></i>
+                        </a>
+                        <!-- Change Role -->
+                        {% if admin.role == 'admin' %}
+                        <a href="{{ url_for('change_role', id=admin.id, role='superadmin') }}"
+                           class="btn btn-sm" style="background:#8B5CF6;color:#fff;"
+                           onclick="return confirm('Super Admin banayein?')"
+                           title="Super Admin promote karein">
+                            <i class="fas fa-crown"></i>
+                        </a>
+                        {% else %}
+                        <a href="{{ url_for('change_role', id=admin.id, role='admin') }}"
+                           class="btn btn-sm btn-secondary"
+                           onclick="return confirm('Regular admin banayein?')"
+                           title="Demote to Admin">
+                            <i class="fas fa-user"></i>
+                        </a>
+                        {% endif %}
+                        <!-- Delete -->
+                        <a href="{{ url_for('delete_admin', id=admin.id) }}"
+                           class="btn btn-sm btn-danger"
+                           onclick="return confirm('Admin delete karein? Yeh action undo nahi ho sakta!')"
+                           title="Delete">
+                            <i class="fas fa-trash"></i>
+                        </a>
+                    </div>
+                    {% else %}
+                    <span style="font-size:12px; color:#9CA3AF; font-style:italic;">Aapka account</span>
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Help Box -->
+<div style="background:#F0FDF4; border:1px solid #BBF7D0; border-radius:12px; padding:20px; margin-top:20px;">
+    <h4 style="color:#166534; margin-bottom:12px;"><i class="fas fa-info-circle"></i> Admin Roles Guide</h4>
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:16px; font-size:13px; color:#374151;">
+        <div>
+            <strong style="color:#5B21B6;">👑 Super Admin:</strong>
+            <ul style="margin-top:6px; padding-left:18px; line-height:1.8;">
+                <li>Sabhi features access</li>
+                <li>Admin panel manage kar sakte hain</li>
+                <li>Doosre admins ko promote/demote kar sakte hain</li>
+                <li>Admin accounts delete kar sakte hain</li>
+            </ul>
+        </div>
+        <div>
+            <strong style="color:#1E40AF;">👨‍💼 Regular Admin:</strong>
+            <ul style="margin-top:6px; padding-left:18px; line-height:1.8;">
+                <li>Products, customers, sales manage</li>
+                <li>Billing karna</li>
+                <li>Reports dekhna</li>
+                <li>Admin panel access NAHI</li>
+            </ul>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,73 @@
+{% extends 'base.html' %}
+{% block title %}My Profile - D-Mart Manager{% endblock %}
+{% block page_title %}👤 My Profile{% endblock %}
+{% block content %}
+
+<div style="display:grid; grid-template-columns:1fr 1fr; gap:24px; max-width:900px;">
+    <!-- Profile Info -->
+    <div class="card">
+        <div class="card-header">
+            <h3><i class="fas fa-user-edit" style="color:#C8102E"></i> Profile Update</h3>
+        </div>
+        <div class="card-body">
+            <!-- Avatar -->
+            <div style="text-align:center; margin-bottom:24px;">
+                <div style="width:80px;height:80px;border-radius:50%;background:linear-gradient(135deg,#C8102E,#8B0B1F);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:900;font-size:32px;margin:0 auto;">
+                    {{ admin.name[0].upper() }}
+                </div>
+                <div style="margin-top:12px;">
+                    <strong style="font-size:16px;">{{ admin.name }}</strong><br>
+                    <span class="badge {{ 'badge' if admin.role=='superadmin' else 'badge-info' }}" style="{{ 'background:#EDE9FE;color:#5B21B6;' if admin.role=='superadmin' }}">
+                        {{ '👑 Super Admin' if admin.role == 'superadmin' else '👨‍💼 Admin' }}
+                    </span>
+                </div>
+            </div>
+
+            <form method="post">
+                <input type="hidden" name="action" value="update_info">
+                <div class="form-group">
+                    <label>Naam</label>
+                    <input type="text" name="name" value="{{ admin.name }}" required>
+                </div>
+                <div class="form-group">
+                    <label>Email</label>
+                    <input type="email" name="email" value="{{ admin.email }}" required>
+                </div>
+                <div style="background:#F9FAFB; border-radius:8px; padding:12px; margin-bottom:16px; font-size:13px; color:#6B7280;">
+                    <i class="fas fa-clock"></i> Last Login: <strong>{{ admin.last_login[:16] if admin.last_login else 'N/A' }}</strong><br>
+                    <i class="fas fa-calendar"></i> Registered: <strong>{{ admin.created_at[:10] }}</strong>
+                </div>
+                <button type="submit" class="btn btn-primary" style="width:100%;"><i class="fas fa-save"></i> Profile Save Karein</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Change Password -->
+    <div class="card">
+        <div class="card-header">
+            <h3><i class="fas fa-key" style="color:#C8102E"></i> Password Change</h3>
+        </div>
+        <div class="card-body">
+            <div style="background:#FEF3C7; border:1px solid #FCD34D; border-radius:10px; padding:14px; margin-bottom:20px; font-size:13px; color:#92400E;">
+                <i class="fas fa-shield-alt"></i> <strong>Security Tip:</strong> Strong password mein uppercase, numbers aur special characters zaroor shamil karein.
+            </div>
+            <form method="post">
+                <input type="hidden" name="action" value="change_password">
+                <div class="form-group">
+                    <label>Purana Password</label>
+                    <input type="password" name="old_password" required placeholder="Current password">
+                </div>
+                <div class="form-group">
+                    <label>Naya Password</label>
+                    <input type="password" name="new_password" required placeholder="Min. 6 characters">
+                </div>
+                <div class="form-group">
+                    <label>Naya Password Confirm Karein</label>
+                    <input type="password" name="confirm_password" required placeholder="Password dubara likhein">
+                </div>
+                <button type="submit" class="btn btn-warning" style="width:100%;"><i class="fas fa-key"></i> Password Change Karein</button>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

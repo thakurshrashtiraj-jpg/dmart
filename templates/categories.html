@@ -1,0 +1,92 @@
+{% extends 'base.html' %}
+{% block title %}Categories - D-Mart Manager{% endblock %}
+{% block page_title %}🏷️ Categories{% endblock %}
+{% block content %}
+<div style="display: grid; grid-template-columns: 1fr 2fr; gap: 24px; align-items: start;">
+    
+    <!-- Add Category -->
+    <div class="card">
+        <div class="card-header"><h3><i class="fas fa-plus" style="color:var(--red)"></i> Add Category</h3></div>
+        <div class="card-body">
+            <form method="post" action="{{ url_for('add_category') }}">
+                <div class="form-group">
+                    <label>Category Name *</label>
+                    <input type="text" name="name" required placeholder="e.g. Dairy Products">
+                </div>
+                <div class="form-group">
+                    <label>Description</label>
+                    <textarea name="description" placeholder="Brief description..." style="min-height:70px;"></textarea>
+                </div>
+                <button type="submit" class="btn btn-primary" style="width:100%;"><i class="fas fa-plus"></i> Add Category</button>
+            </form>
+        </div>
+    </div>
+    
+    <!-- Categories Table -->
+    <div class="card">
+        <div class="card-header">
+            <h3><i class="fas fa-tags" style="color:var(--red)"></i> All Categories ({{ categories|length }})</h3>
+        </div>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr><th>#</th><th>Name</th><th>Description</th><th>Products</th><th>Actions</th></tr>
+                </thead>
+                <tbody>
+                {% for c in categories %}
+                <tr>
+                    <td style="color:var(--muted)">{{ loop.index }}</td>
+                    <td><strong>{{ c.name }}</strong></td>
+                    <td style="color:var(--muted); font-size:13px;">{{ c.description or '-' }}</td>
+                    <td>
+                        <span class="badge badge-info">{{ c.product_count }} items</span>
+                    </td>
+                    <td>
+                        <button onclick="openEdit({{ c.id }}, '{{ c.name }}', '{{ c.description or '' }}')"
+                                class="btn btn-warning btn-sm"><i class="fas fa-edit"></i></button>
+                        <a href="{{ url_for('delete_category', id=c.id) }}" class="btn btn-danger btn-sm"
+                           onclick="return confirm('Delete {{ c.name }}?')"><i class="fas fa-trash"></i></a>
+                    </td>
+                </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Edit Modal -->
+<div id="editModal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.5); z-index:999; align-items:center; justify-content:center;">
+    <div style="background:#fff; border-radius:12px; padding:28px; width:420px; max-width:90vw;">
+        <h3 style="margin-bottom:20px;"><i class="fas fa-edit" style="color:var(--red)"></i> Edit Category</h3>
+        <form method="post" id="editForm">
+            <div class="form-group">
+                <label>Category Name *</label>
+                <input type="text" name="name" id="editName" required>
+            </div>
+            <div class="form-group">
+                <label>Description</label>
+                <textarea name="description" id="editDesc" style="min-height:70px;"></textarea>
+            </div>
+            <div style="display:flex; gap:12px;">
+                <button type="submit" class="btn btn-primary"><i class="fas fa-save"></i> Update</button>
+                <button type="button" onclick="closeEdit()" class="btn btn-secondary">Cancel</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+{% block extra_js %}
+<script>
+function openEdit(id, name, desc) {
+    document.getElementById('editModal').style.display = 'flex';
+    document.getElementById('editForm').action = '/categories/edit/' + id;
+    document.getElementById('editName').value = name;
+    document.getElementById('editDesc').value = desc;
+}
+function closeEdit() {
+    document.getElementById('editModal').style.display = 'none';
+}
+</script>
+{% endblock %}
+{% endblock %}

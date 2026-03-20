@@ -1,0 +1,88 @@
+{% extends 'base.html' %}
+{% block title %}Sale #{{ sale.id }} - D-Mart Manager{% endblock %}
+{% block page_title %}🧾 Sale Receipt #{{ sale.id }}{% endblock %}
+{% block content %}
+
+<div style="max-width: 700px; margin: 0 auto;">
+    <div class="card">
+        <!-- Receipt Header -->
+        <div style="text-align:center; padding: 32px 24px 20px; background: linear-gradient(135deg, var(--red), var(--dark-red)); color: #fff; border-radius: 12px 12px 0 0;">
+            <h1 style="font-family:'Bebas Neue',cursive; font-size: 40px; letter-spacing:4px;">D·MART</h1>
+            <p style="opacity:0.8; font-size:13px; letter-spacing:2px; margin-top:4px;">STORE RECEIPT</p>
+            <div style="margin-top:16px; background:rgba(255,255,255,0.15); display:inline-block; padding:8px 24px; border-radius:20px;">
+                <strong style="font-size:18px;">Sale #{{ sale.id }}</strong>
+            </div>
+        </div>
+        
+        <div class="card-body">
+            <!-- Sale Info -->
+            <div style="display:grid; grid-template-columns: 1fr 1fr; gap:16px; margin-bottom:24px; background:var(--surface); padding:16px; border-radius:10px;">
+                <div>
+                    <div style="font-size:12px; color:var(--muted); font-weight:700; text-transform:uppercase; margin-bottom:4px;">Customer</div>
+                    <div style="font-weight:700;">{{ sale.customer_name or 'Walk-in Customer' }}</div>
+                    {% if sale.phone %}<div style="font-size:13px; color:var(--muted);">📞 {{ sale.phone }}</div>{% endif %}
+                </div>
+                <div>
+                    <div style="font-size:12px; color:var(--muted); font-weight:700; text-transform:uppercase; margin-bottom:4px;">Payment</div>
+                    <div style="font-weight:700;">{{ {'cash':'💵 Cash','card':'💳 Card','upi':'📱 UPI','netbanking':'🏦 NetBanking'}.get(sale.payment_method, sale.payment_method) }}</div>
+                    <div style="font-size:13px; color:var(--muted);">{{ sale.created_at[:16] }}</div>
+                </div>
+            </div>
+            
+            <!-- Items -->
+            <table style="width:100%; border-collapse:collapse; margin-bottom:20px;">
+                <thead>
+                    <tr style="background:var(--surface);">
+                        <th style="padding:10px 12px; text-align:left; font-size:12px; text-transform:uppercase; color:var(--muted);">#</th>
+                        <th style="padding:10px 12px; text-align:left; font-size:12px; text-transform:uppercase; color:var(--muted);">Product</th>
+                        <th style="padding:10px 12px; text-align:center; font-size:12px; text-transform:uppercase; color:var(--muted);">Qty</th>
+                        <th style="padding:10px 12px; text-align:right; font-size:12px; text-transform:uppercase; color:var(--muted);">Price</th>
+                        <th style="padding:10px 12px; text-align:right; font-size:12px; text-transform:uppercase; color:var(--muted);">Total</th>
+                    </tr>
+                </thead>
+                <tbody>
+                {% for item in items %}
+                <tr style="border-bottom:1px solid var(--border);">
+                    <td style="padding:12px;">{{ loop.index }}</td>
+                    <td style="padding:12px;">
+                        <strong>{{ item.product_name }}</strong>
+                        <br><small style="color:var(--muted);">{{ item.unit }}</small>
+                    </td>
+                    <td style="padding:12px; text-align:center;">
+                        <span class="badge badge-info">× {{ item.quantity }}</span>
+                    </td>
+                    <td style="padding:12px; text-align:right;">₹{{ "%.2f"|format(item.price) }}</td>
+                    <td style="padding:12px; text-align:right;"><strong>₹{{ "%.2f"|format(item.price * item.quantity) }}</strong></td>
+                </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+            
+            <!-- Totals -->
+            <div style="background:var(--surface); border-radius:10px; padding:16px; margin-bottom:24px;">
+                {% set subtotal = items|sum(attribute='price') %}
+                <div style="display:flex; justify-content:space-between; padding:6px 0; color:var(--muted);">
+                    <span>Subtotal</span>
+                    <span>₹{{ "%.2f"|format(sale.total_amount + sale.discount) }}</span>
+                </div>
+                {% if sale.discount %}
+                <div style="display:flex; justify-content:space-between; padding:6px 0; color:var(--green);">
+                    <span>Discount</span>
+                    <span>− ₹{{ "%.2f"|format(sale.discount) }}</span>
+                </div>
+                {% endif %}
+                <div style="display:flex; justify-content:space-between; padding:10px 0 0; border-top:2px solid var(--border); margin-top:8px; font-size:20px; font-weight:800;">
+                    <span>TOTAL PAID</span>
+                    <span style="color:var(--red);">₹{{ "%.2f"|format(sale.total_amount) }}</span>
+                </div>
+            </div>
+            
+            <div style="display:flex; gap:12px; flex-wrap:wrap;">
+                <a href="{{ url_for('sales') }}" class="btn btn-secondary"><i class="fas fa-arrow-left"></i> Back to Sales</a>
+                <a href="{{ url_for('new_sale') }}" class="btn btn-primary"><i class="fas fa-plus"></i> New Sale</a>
+                <button onclick="window.print()" class="btn btn-outline"><i class="fas fa-print"></i> Print</button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

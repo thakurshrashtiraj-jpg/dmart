@@ -1,0 +1,74 @@
+{% extends 'base.html' %}
+{% block title %}Customers - D-Mart Manager{% endblock %}
+{% block page_title %}👥 Customers{% endblock %}
+{% block content %}
+
+<div class="card">
+    <div class="card-header">
+        <h3><i class="fas fa-users" style="color:var(--red)"></i> Customer Database ({{ customers|length }})</h3>
+        <a href="{{ url_for('add_customer') }}" class="btn btn-primary"><i class="fas fa-user-plus"></i> Add Customer</a>
+    </div>
+    <div class="card-body" style="padding-bottom:0;">
+        <form method="get" class="search-bar">
+            <div style="flex:1; min-width:200px;">
+                <label>Search</label>
+                <input type="text" name="search" value="{{ search }}" placeholder="Name, phone, email...">
+            </div>
+            <div>
+                <label>Membership</label>
+                <select name="membership">
+                    <option value="">All</option>
+                    <option value="gold" {{ 'selected' if sel_membership=='gold' }}>🥇 Gold</option>
+                    <option value="silver" {{ 'selected' if sel_membership=='silver' }}>🥈 Silver</option>
+                    <option value="regular" {{ 'selected' if sel_membership=='regular' }}>Regular</option>
+                </select>
+            </div>
+            <div style="padding-top:20px;">
+                <button type="submit" class="btn btn-primary"><i class="fas fa-search"></i> Search</button>
+                <a href="{{ url_for('customers') }}" class="btn btn-secondary" style="margin-left:8px;">Reset</a>
+            </div>
+        </form>
+    </div>
+    
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr><th>#</th><th>Name</th><th>Phone</th><th>Email</th><th>Membership</th><th>Total Purchases</th><th>Joined</th><th>Actions</th></tr>
+            </thead>
+            <tbody>
+            {% for c in customers %}
+            <tr>
+                <td style="color:var(--muted)">{{ loop.index }}</td>
+                <td>
+                    <strong>{{ c.name }}</strong>
+                    {% if c.address %}<br><small style="color:var(--muted);">📍 {{ c.address }}</small>{% endif %}
+                </td>
+                <td><i class="fas fa-phone" style="color:var(--green); font-size:11px;"></i> {{ c.phone }}</td>
+                <td style="color:var(--muted); font-size:13px;">{{ c.email or '-' }}</td>
+                <td>
+                    {% if c.membership == 'gold' %}
+                        <span class="badge badge-gold">🥇 Gold</span>
+                    {% elif c.membership == 'silver' %}
+                        <span class="badge badge-silver">🥈 Silver</span>
+                    {% else %}
+                        <span class="badge badge-regular">Regular</span>
+                    {% endif %}
+                </td>
+                <td><strong style="color:var(--green);">₹{{ "%.2f"|format(c.total_purchases) }}</strong></td>
+                <td style="color:var(--muted); font-size:12px;">{{ c.created_at[:10] }}</td>
+                <td>
+                    <a href="{{ url_for('edit_customer', id=c.id) }}" class="btn btn-warning btn-sm"><i class="fas fa-edit"></i></a>
+                    <a href="{{ url_for('delete_customer', id=c.id) }}" class="btn btn-danger btn-sm"
+                       onclick="return confirm('Delete {{ c.name }}?')"><i class="fas fa-trash"></i></a>
+                </td>
+            </tr>
+            {% else %}
+            <tr><td colspan="8" style="text-align:center; padding:40px; color:var(--muted);">
+                No customers found. <a href="{{ url_for('add_customer') }}">Add your first customer</a>
+            </td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

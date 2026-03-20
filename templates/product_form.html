@@ -1,0 +1,90 @@
+{% extends 'base.html' %}
+{% block title %}{{ title }} - D-Mart Manager{% endblock %}
+{% block page_title %}{{ title }}{% endblock %}
+{% block content %}
+
+<div class="card" style="max-width: 800px; margin: 0 auto;">
+    <div class="card-header">
+        <h3><i class="fas fa-{{ 'edit' if product else 'plus' }}" style="color:var(--red)"></i> {{ title }}</h3>
+        <a href="{{ url_for('products') }}" class="btn btn-secondary btn-sm"><i class="fas fa-arrow-left"></i> Back</a>
+    </div>
+    <div class="card-body">
+        <form method="post">
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Product Name *</label>
+                    <input type="text" name="name" value="{{ product.name if product else '' }}" required placeholder="e.g. Tata Salt 1kg">
+                </div>
+                <div class="form-group">
+                    <label>SKU / Barcode</label>
+                    <input type="text" name="sku" value="{{ product.sku if product else '' }}" placeholder="e.g. SKU001">
+                </div>
+            </div>
+            
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Category *</label>
+                    <select name="category_id" required>
+                        <option value="">-- Select Category --</option>
+                        {% for c in categories %}
+                        <option value="{{ c.id }}" {{ 'selected' if product and product.category_id == c.id }}>{{ c.name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Brand</label>
+                    <input type="text" name="brand" value="{{ product.brand if product else '' }}" placeholder="e.g. Amul, Tata, Nestle">
+                </div>
+            </div>
+            
+            <div class="form-row-3">
+                <div class="form-group">
+                    <label>Selling Price (₹) *</label>
+                    <input type="number" name="price" step="0.01" min="0" 
+                           value="{{ product.price if product else '' }}" required placeholder="0.00">
+                </div>
+                <div class="form-group">
+                    <label>MRP (₹)</label>
+                    <input type="number" name="mrp" step="0.01" min="0" 
+                           value="{{ product.mrp if product else '' }}" placeholder="0.00">
+                </div>
+                <div class="form-group">
+                    <label>Stock Quantity</label>
+                    <input type="number" name="stock" min="0" 
+                           value="{{ product.stock if product else 0 }}">
+                </div>
+            </div>
+            
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Unit</label>
+                    <select name="unit">
+                        {% for u in ['piece', 'kg', 'gram', 'litre', 'ml', 'bottle', 'pack', 'box', 'tube', 'dozen'] %}
+                        <option value="{{ u }}" {{ 'selected' if product and product.unit == u }}>{{ u.title() }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Status</label>
+                    <select name="status">
+                        <option value="active" {{ 'selected' if not product or product.status=='active' }}>Active</option>
+                        <option value="inactive" {{ 'selected' if product and product.status=='inactive' }}>Inactive</option>
+                    </select>
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label>Description</label>
+                <textarea name="description" placeholder="Brief product description...">{{ product.description if product else '' }}</textarea>
+            </div>
+            
+            <div style="display:flex; gap:12px; margin-top:8px;">
+                <button type="submit" class="btn btn-primary">
+                    <i class="fas fa-save"></i> {{ 'Update Product' if product else 'Add Product' }}
+                </button>
+                <a href="{{ url_for('products') }}" class="btn btn-secondary">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
